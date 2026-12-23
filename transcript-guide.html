@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="description" content="How to write a 4em transcript file by hand or with your own tools, import it into 4em, and keep it inside the audio file." />
+    <title>Making a 4em transcript · 4em</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --panel: #ffffff;
+        --border: #dde1e6;
+        --text: #1f2328;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --head-bg: #eef1f5;
+        --head-ink: #475569;
+        --code-bg: #f6f8fa;
+        --ok: #059669;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
+        color-scheme: light;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      .page { max-width: 1040px; margin: 0 auto; padding: 0 20px 80px; }
+      header.top {
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        padding: 26px 0 22px;
+        margin-bottom: 26px;
+      }
+      header.top .page { padding-bottom: 0; }
+      .brand { font-weight: 700; color: var(--accent); letter-spacing: 0.01em; }
+      h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.25; }
+      .lede { margin: 0; color: var(--muted); max-width: 70ch; }
+      .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 34px; align-items: start; }
+      nav.toc { position: sticky; top: 18px; font-size: 14px; }
+      nav.toc ol { margin: 0; padding: 0; list-style: none; counter-reset: toc; }
+      nav.toc li { counter-increment: toc; margin: 0 0 2px; }
+      nav.toc a {
+        display: block;
+        padding: 5px 9px;
+        border-radius: 6px;
+        color: var(--head-ink);
+        text-decoration: none;
+      }
+      nav.toc a::before { content: counter(toc) ". "; color: var(--muted); }
+      nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+      section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 0 0 18px; }
+      section > :first-child { margin-top: 0; }
+      section > :last-child { margin-bottom: 0; }
+      h2 { font-size: 20px; margin: 0 0 12px; scroll-margin-top: 20px; }
+      h3 { font-size: 16px; margin: 22px 0 8px; }
+      h4 { font-size: 15px; margin: 18px 0 6px; color: var(--head-ink); }
+      p, ul, ol { max-width: 76ch; }
+      code, pre, kbd { font-family: ui-monospace, Consolas, "SF Mono", monospace; }
+      code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 0.88em; }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.55;
+        margin: 10px 0;
+      }
+      pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+      kbd {
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        background: var(--panel);
+      }
+      table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14.5px; }
+      th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+      th { background: var(--head-bg); color: var(--head-ink); font-weight: 600; }
+      td code { white-space: nowrap; }
+      .note, .warn {
+        border-left: 3px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 0 6px 6px 0;
+        padding: 10px 14px;
+        margin: 14px 0;
+        max-width: 76ch;
+      }
+      .warn { border-left-color: var(--warn); background: var(--warn-soft); }
+      .note p, .warn p { margin: 0; }
+      .note p + p, .warn p + p { margin-top: 8px; }
+      .steps { padding-left: 22px; }
+      .steps li { margin: 6px 0; }
+      footer { color: var(--muted); font-size: 14px; text-align: center; padding-top: 10px; }
+      footer a { color: var(--accent); }
+      @media (max-width: 820px) {
+        .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        nav.toc { position: static; }
+        nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="page">
+        <div class="brand">4em</div>
+        <h1>Making a 4em transcript</h1>
+        <p class="lede">
+          4em reads one transcript format: its own. This page is the whole of it — what the file holds, how to write one with
+          whatever tools you already have, and how to keep it inside the audio file so 4em picks it up by itself.
+        </p>
+      </div>
+    </header>
+
+    <div class="page layout">
+      <nav class="toc" aria-label="On this page">
+        <ol>
+          <li><a href="#why">Why make one</a></li>
+          <li><a href="#file">The file</a></li>
+          <li><a href="#rules">What the times mean</a></li>
+          <li><a href="#writing">Writing one</a></li>
+          <li><a href="#converting">From a tool you have</a></li>
+          <li><a href="#importing">Importing it</a></li>
+          <li><a href="#embedding">Keeping it in the audio</a></li>
+          <li><a href="#problems">When it won’t import</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <section id="why">
+          <h2>Why make one</h2>
+          <p>
+            With an AI profile chosen under <b>Settings → Audio transcription</b>, 4em transcribes a new listening track by itself
+            and you never need this page. Writing the file yourself is for when you’d rather not do that:
+          </p>
+          <ul>
+            <li>You don’t want to set up an AI provider, or pay one, for material you already have a transcript of.</li>
+            <li>The recording came with a transcript — a textbook CD, a podcast, a course.</li>
+            <li>You transcribe on your own machine, with Whisper or anything like it, and want 4em to use that result.</li>
+            <li>You want the words exactly right, because you are studying them.</li>
+          </ul>
+          <p>
+            An imported transcript is kept with the track in this browser, and 4em won’t ask an AI for one on top of it. You can
+            still correct the timings on the waveform afterwards, the same as any other transcript.
+          </p>
+        </section>
+
+        <section id="file">
+          <h2>The file</h2>
+          <p>
+            A 4em transcript is one JSON file, saved as UTF-8. 4em exports them as
+            <code>&lt;track name&gt;.4em-transcript.json</code>, and that is a good name to use, but any <code>.json</code> name works.
+          </p>
+          <p>The shortest complete file, for a track with two sentences in it:</p>
+          <pre><code>{
+  "format": "4em-transcript",
+  "version": 1,
+  "sentences": [
+    { "start": 0.2, "end": 1.8, "text": "Hello there." },
+    { "start": 2.0, "end": 3.75, "text": "How are you?" }
+  ]
+}</code></pre>
+          <p>
+            Those four things — <code>format</code>, <code>version</code>, <code>sentences</code>, and <code>start</code>
+            and <code>end</code> on each sentence — are all 4em needs. Everything else below is optional, and
+            exists because 4em fills it in when it exports a transcript of its own.
+          </p>
+          <table>
+            <thead>
+              <tr><th>Field</th><th>Required</th><th>What it is</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>format</code></td>
+                <td>yes</td>
+                <td>Exactly <code>"4em-transcript"</code>. This is how 4em tells your file apart from every other <code>.json</code>; without it the import is refused.</td>
+              </tr>
+              <tr>
+                <td><code>version</code></td>
+                <td>yes</td>
+                <td>The number <code>1</code>. A higher number means a newer 4em wrote it, and this one will ask you to update before reading it.</td>
+              </tr>
+              <tr>
+                <td><code>sentences</code></td>
+                <td>yes</td>
+                <td>The sentences, as an array. At least one of them has to fit the track.</td>
+              </tr>
+              <tr>
+                <td><code>sentences[].start</code></td>
+                <td>yes</td>
+                <td>Seconds from the start of the track, as a number. Decimals are fine; 4em keeps three of them.</td>
+              </tr>
+              <tr>
+                <td><code>sentences[].end</code></td>
+                <td>yes</td>
+                <td>Seconds from the start of the track. Must be later than <code>start</code>.</td>
+              </tr>
+              <tr>
+                <td><code>sentences[].text</code></td>
+                <td>no</td>
+                <td>What is said, as one line of text, in the language spoken. Leading and trailing spaces are trimmed.
+                  Leave it out, or give it as <code>""</code>, for a sentence nobody has written out yet: 4em keeps it as a
+                  stretch of the track with no words, which you can fill in later from its row's ⋯ menu.</td>
+              </tr>
+              <tr>
+                <td><code>sentences[].corrected</code></td>
+                <td>no</td>
+                <td><code>true</code> marks a timing you fixed by hand, so the review dialog can tell you how many of your corrections an import would replace. Leave it out.</td>
+              </tr>
+              <tr>
+                <td><code>track.name</code></td>
+                <td>no</td>
+                <td>The audio file the transcript was made for, as a note to yourself. 4em never matches on it.</td>
+              </tr>
+              <tr>
+                <td><code>track.duration</code></td>
+                <td>no</td>
+                <td>How long that recording is, in seconds. Worth filling in: 4em warns you when it doesn’t match the track you are importing into, which is how you catch a transcript meant for another cut of the same material.</td>
+              </tr>
+              <tr>
+                <td><code>provider</code>, <code>source</code>, <code>updatedAt</code></td>
+                <td>no</td>
+                <td>Where the transcript came from and when. 4em writes these when it exports; they are shown back to you and nothing more.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>A fuller file, with everything optional filled in, looks like this:</p>
+          <pre><code>{
+  "format": "4em-transcript",
+  "version": 1,
+  "track": { "name": "lesson 1.mp3", "duration": 184.52 },
+  "source": "typed from the book",
+  "updatedAt": "2026-12-15T09:30:00.000Z",
+  "sentences": [
+    { "start": 0.2, "end": 1.8, "text": "Hello there." },
+    { "start": 2.0, "end": 3.75, "text": "How are you?" }
+  ]
+}</code></pre>
+          <div class="note">
+            <p>
+              The quickest way to see a correct file is to let 4em write one: transcribe any track, then use
+              <b>Export transcript…</b> in that track’s <b>⋯</b> menu. Edit that file rather than starting from nothing.
+            </p>
+          </div>
+        </section>
+
+        <section id="rules">
+          <h2>What the times mean</h2>
+          <p>
+            <code>start</code> and <code>end</code> are seconds measured from the beginning of <em>that audio file</em> — not from
+            the beginning of a lesson, a chapter, or a longer recording the file was cut out of. <code>12.5</code> is twelve and a
+            half seconds in.
+          </p>
+          <ul>
+            <li><b>Order doesn’t matter.</b> 4em sorts the sentences by <code>start</code> when it reads them.</li>
+            <li><b>Gaps are fine.</b> Silence, music and noise between sentences need no entry at all.</li>
+            <li><b>Keep one sentence per entry.</b> The player replays a single sentence at a time and shows them one by one, so a whole paragraph in one entry becomes one very long thing to replay.</li>
+            <li><b>Don’t pad with silence.</b> Use the first and last sounds actually spoken; that is what makes replaying a sentence feel tight.</li>
+            <li><b>Precision.</b> Two decimal places is plenty. 4em stores three.</li>
+          </ul>
+          <h3>What 4em does with a file that doesn’t quite fit</h3>
+          <p>
+            Nothing here stops an import. 4em fits what it can to the track, lists the rest in the review dialog before you agree
+            to anything, and leaves the audio alone:
+          </p>
+          <table>
+            <thead>
+              <tr><th>In the file</th><th>What happens</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A sentence ends past the end of the track</td><td>It is cut short at the end of the track, and the dialog says how many were cut.</td></tr>
+              <tr><td>A sentence starts past the end of the track</td><td>It is left out, and counted in the dialog.</td></tr>
+              <tr><td>Missing times, or <code>end</code> at or before <code>start</code></td><td>That sentence is left out, and counted in the dialog.</td></tr>
+              <tr><td>No text at all</td><td>It is kept: a sentence with no words, ready to be written out in the player.</td></tr>
+              <tr><td><code>track.duration</code> is more than a second away from the real track</td><td>Both lengths are shown as a warning, so you can stop and check you have the right file.</td></tr>
+              <tr><td>Not one sentence fits the track</td><td>The import is refused, with “This transcript has no sentences that fit this track.”</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="writing">
+          <h2>Writing one</h2>
+          <p>
+            For a short recording, by hand is perfectly reasonable, and nothing has to be perfect — you can drag a
+            sentence’s edges on the waveform afterwards, and fix its words from the ⋯ at the end of its row in the transcript,
+            and 4em keeps both.
+          </p>
+          <ol class="steps">
+            <li>Attach the audio to a document in 4em and open the player.</li>
+            <li>Play it, and write down roughly where each sentence starts and ends. The time under the waveform is where you are.</li>
+            <li>Put them in the file above, one <code>{ "start": …, "end": …, "text": "…" }</code> per sentence.</li>
+            <li>Import it (below), then fix the timings on the waveform — it is much faster to nudge an edge than to guess a number.</li>
+          </ol>
+          <div class="warn">
+            <p>
+              Write the file as <b>UTF-8</b>, especially with accents or a non-Latin script in it. Notepad’s “ANSI” saves the wrong
+              bytes and the words come in damaged. A byte-order mark is fine; 4em skips it.
+            </p>
+          </div>
+        </section>
+
+        <section id="converting">
+          <h2>From a tool you have</h2>
+          <p>
+            4em deliberately reads no other transcript format — not SRT, not WebVTT, not Whisper’s own JSON. Those are all timed
+            text, so turning one into a 4em transcript is a small script rather than a feature, and a script you can see is easier
+            to trust than a conversion hidden in an app. Two that work:
+          </p>
+          <h3>From an SRT or WebVTT file</h3>
+          <p>
+            Save this as <code>srt-to-4em.py</code> and run <code>python srt-to-4em.py subtitles.srt lesson.4em-transcript.json</code>.
+            It reads both: either <code>,</code> or <code>.</code> before the milliseconds, hours left out as WebVTT often does,
+            cue names and cue settings, and WebVTT’s <code>NOTE</code> and <code>STYLE</code> blocks. It drops
+            <code>&lt;i&gt;</code>-style markup, joins a cue split over two lines, and leaves out a cue with no words or no length.
+          </p>
+          <pre><code>"""Turn an SRT or WebVTT subtitle file into a 4em transcript.
+
+Usage: python srt-to-4em.py subtitles.srt lesson.4em-transcript.json
+"""
+import json, re, sys
+
+# Hours are optional (WebVTT often leaves them out) and the milliseconds may follow , or .
+TIME = re.compile(r'(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})\s*--&gt;\s*(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})')
+MARKUP = re.compile(r'&lt;[^&gt;]*&gt;|\{[^}]*\}')
+SKIP = ('WEBVTT', 'NOTE', 'STYLE', 'REGION')
+
+def seconds(h, m, s, ms):
+    return int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, '0')) / 1000
+
+sentences = []
+for block in re.split(r'\r?\n[ \t]*\r?\n', open(sys.argv[1], encoding='utf-8-sig').read()):
+    lines = [line.strip() for line in block.strip().splitlines() if line.strip()]
+    if not lines or lines[0].split()[0] in SKIP:
+        continue
+    # A cue is an optional name, the timing line, then the words: anything after the timing.
+    at = next((i for i, line in enumerate(lines) if TIME.search(line)), None)
+    if at is None:
+        continue
+    g = TIME.search(lines[at]).groups()
+    start, end = seconds(*g[:4]), seconds(*g[4:])
+    text = MARKUP.sub('', ' '.join(lines[at + 1:])).strip()
+    if text and end &gt; start:
+        sentences.append({'start': round(start, 3), 'end': round(end, 3), 'text': ' '.join(text.split())})
+
+json.dump({'format': '4em-transcript', 'version': 1, 'sentences': sentences},
+          open(sys.argv[2], 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=2)
+print('%d sentences' % len(sentences))</code></pre>
+          <div class="warn">
+            <p>
+              Subtitle cues are not sentences. They are sized to fit on a screen, so one sentence is often split across two or
+              three cues, and a rolling caption repeats itself. Expect to join some entries by hand afterwards — or accept that
+              the player will replay half-sentences.
+            </p>
+          </div>
+          <h3>From Whisper, or anything with segments</h3>
+          <p>
+            Whisper’s <code>--output_format json</code> gives you segments with real sentence boundaries, which suit 4em far
+            better than subtitles do; faster-whisper and the OpenAI API’s <code>verbose_json</code> use the same shape, and this
+            reads a bare array of segments too. Save it as <code>whisper-to-4em.py</code> and run
+            <code>python whisper-to-4em.py lesson.json lesson.4em-transcript.json</code>.
+          </p>
+          <pre><code>"""Turn Whisper's JSON output into a 4em transcript.
+
+Usage: python whisper-to-4em.py lesson.json lesson.4em-transcript.json
+"""
+import json, sys
+
+source = json.load(open(sys.argv[1], encoding='utf-8-sig'))
+segments = source.get('segments', []) if isinstance(source, dict) else source
+sentences = []
+for seg in segments:
+    text = ' '.join((seg.get('text') or '').split())
+    start, end = seg.get('start'), seg.get('end')
+    numbers = isinstance(start, (int, float)) and isinstance(end, (int, float))
+    if text and numbers and end &gt; start:
+        sentences.append({'start': round(float(start), 3), 'end': round(float(end), 3), 'text': text})
+
+json.dump({'format': '4em-transcript', 'version': 1, 'sentences': sentences},
+          open(sys.argv[2], 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=2)
+print('%d sentences' % len(sentences))</code></pre>
+          <p>
+            Either script writes a file you can import as it is. Add <code>"track": { "name": …, "duration": … }</code> yourself if
+            you want the length check. Both write UTF-8 with Unix line endings, which is what 4em and the embedding script expect.
+          </p>
+        </section>
+
+        <section id="importing">
+          <h2>Importing it</h2>
+          <ol class="steps">
+            <li>Attach the audio to a document and put it in the player.</li>
+            <li>Open the track chooser, click <b>⋯</b> on that track, and choose <b>Import transcript…</b>. Dropping the
+              <code>.json</code> file on the 4em window does the same thing, for whichever track is in the player.</li>
+            <li>
+              Read the dialog. It tells you how many sentences came in, what part of the track they cover, the first few of them,
+              anything that didn’t fit, and — if the track already has a transcript — how much of it this would replace,
+              your own timing corrections included.
+            </li>
+            <li>Choose <b>Import</b>, or <b>Replace transcript</b> if there was one already. Nothing is written until you do.</li>
+          </ol>
+          <p>
+            A transcript you import replaces anything an AI was in the middle of producing for that track, and stops 4em asking for
+            another. It lives in this browser with the audio, and <b>Settings → Storage</b> is where it goes away again.
+          </p>
+        </section>
+
+        <section id="embedding">
+          <h2>Keeping it in the audio file</h2>
+          <p>
+            A transcript can also travel <em>inside</em> the audio file, the way 4em keeps your annotations inside an exported PDF
+            or image. When you add a track, 4em looks in the file, and if it finds a 4em transcript there, the track arrives with
+            it already in place — no importing, and no AI asked.
+          </p>
+          <p>
+            Each format has somewhere set aside for an application’s own data, and that is where it goes, so players and taggers
+            ignore it and play the audio exactly as before:
+          </p>
+          <table>
+            <thead>
+              <tr><th>File</th><th>Where 4em looks</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>MP3</td>
+                <td>An ID3v2 <code>TXXX</code> frame whose description is <code>4em-transcript</code> and whose value is the JSON. ID3v2.3 and 2.4, any text encoding, unsynchronised or not.</td>
+              </tr>
+              <tr>
+                <td>M4A / MP4</td>
+                <td>A top-level <code>4emt</code> box holding the JSON, appended after the file’s own boxes — the last one, if there is more than one. A tag named <code>4em-transcript</code> in <code>moov/udta/meta</code> is read too, in either the QuickTime <code>keys</code>/<code>ilst</code> layout that ffmpeg writes or the iTunes <code>----</code> freeform layout that taggers write.</td>
+              </tr>
+              <tr>
+                <td>WAV</td>
+                <td>A <code>4EMT</code> RIFF chunk holding the JSON. An <code>id3 </code> chunk with the <code>TXXX</code> frame above is read too.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>In every case the value is the same transcript JSON as the file on its own — nothing is wrapped, compressed or encoded.</p>
+
+          <h3>Putting it in</h3>
+          <p>
+            Save this as <code>embed-4em.py</code>. It needs Python, and
+            <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">ffmpeg</a> on your <code>PATH</code> for MP3
+            files only; M4A and WAV it handles on its own. Whatever the format, the audio is copied rather than re-encoded and the
+            file’s own tags — title, artist, cover art — are kept.
+          </p>
+          <pre><code>"""Put a 4em transcript inside an audio file, leaving the audio and the file's own tags alone.
+
+Usage: python embed-4em.py AUDIO TRANSCRIPT.json OUT
+
+MP3 needs ffmpeg on your PATH. M4A and WAV are handled here.
+"""
+import json, os, shutil, struct, subprocess, sys, tempfile
+
+TAG = '4em-transcript'
+MP4_KINDS = ('.m4a', '.mp4', '.m4b')
+
+def escape(value):
+    """Escapes a value the way ffmpeg's metadata files want it."""
+    for ch in '\\=;#':
+        value = value.replace(ch, '\\' + ch)
+    return value.replace('\n', '\\\n')
+
+def boxes(data):
+    """Walks the top-level boxes of an MP4 file, as (type, start, end)."""
+    at = 0
+    while at + 8 &lt;= len(data):
+        size = struct.unpack('&gt;I', data[at:at + 4])[0]
+        kind = data[at + 4:at + 8]
+        if size == 1:
+            size = struct.unpack('&gt;Q', data[at + 8:at + 16])[0]
+        elif size == 0:
+            size = len(data) - at
+        if size &lt; 8 or at + size &gt; len(data):
+            sys.exit('This MP4 file is damaged, or is not an MP4 file at all.')
+        yield kind, at, at + size
+        at += size
+
+def embed_mp4(audio, text, out):
+    """Appends the transcript as a top-level box. Nothing already in the file moves, so the audio,
+    the tags and the cover art are all untouched, whatever wrote them."""
+    data = open(audio, 'rb').read()
+    kept = [data[start:end] for kind, start, end in boxes(data) if kind != b'4emt']
+    if not any(kind == b'moov' for kind, _, _ in boxes(data)):
+        sys.exit('No moov box: %s is not an MP4/M4A file.' % audio)
+    blob = text.encode('utf-8')
+    with open(out, 'wb') as f:
+        for box in kept:
+            f.write(box)
+        f.write(struct.pack('&gt;I', 8 + len(blob)) + b'4emt' + blob)
+
+def embed_wav(audio, text, out):
+    """Replaces, or adds, the 4EMT chunk that holds the transcript."""
+    data = open(audio, 'rb').read()
+    if data[:4] != b'RIFF' or data[8:12] != b'WAVE':
+        sys.exit('Not a WAV file: %s' % audio)
+    blob = text.encode('utf-8')
+    chunk = b'4EMT' + struct.pack('&lt;I', len(blob)) + blob + (b'\0' if len(blob) % 2 else b'')
+    body, at = b'', 12
+    while at + 8 &lt;= len(data):
+        size = struct.unpack('&lt;I', data[at + 4:at + 8])[0]
+        end = at + 8 + size + (size % 2)
+        if end &gt; len(data):
+            sys.exit('This WAV file is damaged: %s' % audio)
+        if data[at:at + 4] != b'4EMT':
+            body += data[at:end]
+        at = end
+    body += chunk
+    open(out, 'wb').write(b'RIFF' + struct.pack('&lt;I', 4 + len(body)) + b'WAVE' + body)
+
+def embed_mp3(audio, text, out):
+    """Writes an ID3v2 TXXX frame with ffmpeg, keeping the tags and cover art already there."""
+    folder = tempfile.mkdtemp()
+    meta = os.path.join(folder, 'tags.ffmeta')
+    try:
+        # The file's own tags are read out first, so putting the transcript in keeps them.
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', audio, '-f', 'ffmetadata', meta], check=True)
+        # newline='\n' matters: a CRLF here would cut the value short at the first line break.
+        with open(meta, 'a', encoding='utf-8', newline='\n') as f:
+            f.write('\n%s=%s\n' % (TAG, escape(text)))
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', audio, '-f', 'ffmetadata', '-i', meta,
+                        '-map_metadata', '1', '-map', '0', '-c', 'copy', '-id3v2_version', '4', out], check=True)
+    except FileNotFoundError:
+        sys.exit('ffmpeg is needed for MP3 files, and is not on your PATH.')
+    except subprocess.CalledProcessError as error:
+        sys.exit('ffmpeg could not write the file (exit %d).' % error.returncode)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+if len(sys.argv) != 4:
+    sys.exit(__doc__)
+audio, transcript, out = sys.argv[1], sys.argv[2], sys.argv[3]
+kind = os.path.splitext(audio)[1].lower()
+if kind != os.path.splitext(out)[1].lower():
+    sys.exit('The output must be the same kind of file as the input (%s).' % kind)
+if os.path.abspath(audio) == os.path.abspath(out):
+    sys.exit('Write to a new file rather than over the original.')
+text = open(transcript, encoding='utf-8-sig').read().strip()
+json.loads(text)  # Stops here rather than embedding something 4em will refuse.
+if kind == '.wav':
+    embed_wav(audio, text, out)
+elif kind in MP4_KINDS:
+    embed_mp4(audio, text, out)
+elif kind == '.mp3':
+    embed_mp3(audio, text, out)
+else:
+    sys.exit('4em reads mp3, m4a and wav files; %s is none of those.' % (kind or 'that'))
+print('Wrote %s (%d bytes)' % (out, os.path.getsize(out)))</code></pre>
+          <div class="note">
+            <p>
+              <b>Why M4A is appended rather than tagged.</b> ffmpeg can write a freeform tag into an M4A, but only with
+              <code>-movflags use_metadata_tags</code>, and that drops the file’s cover art on the way through. Appending a box
+              instead leaves every byte already in the file where it was, so nothing can be lost. 4em reads the tag as well, for
+              files other tools have tagged.
+            </p>
+          </div>
+          <pre><code>python embed-4em.py lesson.mp3 lesson.4em-transcript.json lesson-with-transcript.mp3
+python embed-4em.py lesson.m4a lesson.4em-transcript.json lesson-with-transcript.m4a
+python embed-4em.py lesson.wav lesson.4em-transcript.json lesson-with-transcript.wav</code></pre>
+          <p>
+            Write to a new file rather than over the original. <code>-c copy</code> means the audio itself is copied, not
+            re-encoded, so nothing is lost and the file grows only by the size of the transcript.
+          </p>
+          <div class="warn">
+            <p>
+              If you reach for ffmpeg directly for an MP3, pass the transcript through a metadata file as the script does, and
+              write that file with Unix line endings. Putting JSON straight into <code>-metadata 4em-transcript=…</code> works in a
+              POSIX shell but not in Windows PowerShell, which strips the quotes and breaks the value at every line; and a CRLF in
+              the metadata file cuts the value short at the first line break.
+            </p>
+          </div>
+
+          <h3>Checking it worked</h3>
+          <p>Add the file to a 4em document. If the transcript was found, the track appears with its sentence count in the chooser
+            and 4em says it came with a transcript inside. To look without 4em:</p>
+          <pre><code>ffprobe -v error -show_entries format_tags=4em-transcript -of default=nw=1 lesson-with-transcript.mp3</code></pre>
+          <p>
+            That works for MP3, where the transcript really is a tag. In an M4A or a WAV it is a box or a chunk of 4em’s own, which
+            ffprobe doesn’t list; there, check that the file still plays and let 4em tell you whether it found the transcript.
+          </p>
+          <div class="note">
+            <p>
+              Embedding is a convenience, not a different format. The same JSON in a <code>.json</code> file beside the audio works
+              just as well, is far easier to edit, and is what <b>Export transcript…</b> gives you. Embed when you want one file to
+              carry everything; keep the sidecar when you are still working on the words.
+            </p>
+          </div>
+        </section>
+
+        <section id="problems">
+          <h2>When it won’t import</h2>
+          <table>
+            <thead>
+              <tr><th>What 4em says</th><th>What to change</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>“This isn’t a 4em transcript.”</td>
+                <td><code>"format": "4em-transcript"</code> is missing or misspelled at the top level, or <code>sentences</code> isn’t an array.</td>
+              </tr>
+              <tr>
+                <td>“This file couldn’t be read.”</td>
+                <td>The JSON is broken — most often a trailing comma after the last sentence, a missing bracket, or curly “smart” quotes from a word processor. Any JSON validator will point at it.</td>
+              </tr>
+              <tr>
+                <td>“This transcript was made by a newer version of 4em.”</td>
+                <td><code>version</code> is higher than <code>1</code>. Set it to <code>1</code>, or reload 4em to update the app.</td>
+              </tr>
+              <tr>
+                <td>“This transcript has no sentences that fit this track.”</td>
+                <td>Every sentence was dropped: times past the end of this track (a transcript for a different file), <code>end</code> not after <code>start</code>, or empty text. Check you are importing into the track the transcript was made for.</td>
+              </tr>
+              <tr>
+                <td>“isn’t a 4em transcript. Use a .json file…”</td>
+                <td>The file doesn’t end in <code>.json</code>. Rename it.</td>
+              </tr>
+              <tr>
+                <td>“Put a listening track in the player first.”</td>
+                <td>You dropped a transcript with no track in the player. A transcript belongs to one track, so 4em needs to know which.</td>
+              </tr>
+              <tr>
+                <td>“The transcript inside … couldn’t be used.”</td>
+                <td>An embedded transcript was found but wouldn’t parse. The audio is attached anyway; fix the JSON and embed it again, or import it as a file.</td>
+              </tr>
+              <tr>
+                <td>Nothing happens when a track is added</td>
+                <td>No transcript was found in the file. Check it landed in the right place with the ffprobe command above, and that you added the new file rather than the original.</td>
+              </tr>
+              <tr>
+                <td>The words are mangled or show as <code>ï»¿</code>, <code>Ã©</code></td>
+                <td>The file isn’t UTF-8. Save it again as UTF-8.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <footer>
+          <p><a href="./">Back to 4em</a></p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
